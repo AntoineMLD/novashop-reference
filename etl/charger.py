@@ -9,8 +9,13 @@ from pathlib import Path
 
 from common.config import REJETS_DIR, chemin_relatif, connexion
 from common.resultat import ResultatEtape
-from etl.nettoyage import (COLONNES, lire_csv, valider_categories, valider_clients,
-                           valider_produits, valider_ventes)
+from etl.nettoyage import (
+    lire_csv,
+    valider_categories,
+    valider_clients,
+    valider_produits,
+    valider_ventes,
+)
 
 
 # --------------------------------------------------------------------- outils
