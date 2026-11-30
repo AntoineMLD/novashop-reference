@@ -1,0 +1,31 @@
+# Chaque dossier a DEUX propriétaires : son auteur et son relecteur attitré.
+# Avec « Require review from Code Owners », une PR doit être approuvée par un propriétaire
+# autre que son auteur :
+#   Melody (OLTP) -> relue par Antoine, qui consomme l'OLTP dans dbt
+#   Antoine (OLAP) -> relu par Elie, qui consomme l'OLAP (droits, sauvegardes, SLA)
+#   Elie (plateforme) -> relue par Melody, qui utilise le journal et la configuration
+# La dernière règle qui correspond l'emporte.
+
+*                     @ElieLECAS @Melobgn @AntoineMLD
+
+# P1 - Ingestion (Melody)
+/sql/oltp/            @Melobgn @AntoineMLD
+/etl/                 @Melobgn @AntoineMLD
+/tests/               @Melobgn @AntoineMLD
+
+# P2 - Entrepôt (Antoine)
+/dbt/                 @AntoineMLD @ElieLECAS
+/etl2/                @AntoineMLD @ElieLECAS
+
+# P3 - Plateforme & exploitation (Elie)
+/common/              @ElieLECAS @Melobgn
+/airflow/             @ElieLECAS @Melobgn
+/infra/               @ElieLECAS @Melobgn
+/ops/                 @ElieLECAS @Melobgn
+/docker-compose.yml   @ElieLECAS @Melobgn
+/requirements.txt     @ElieLECAS @Melobgn
+/.env.example         @ElieLECAS @Melobgn
+/.github/             @ElieLECAS @Melobgn
+
+# Documentation : tout le monde
+/docs/                @ElieLECAS @Melobgn @AntoineMLD

@@ -1,0 +1,29 @@
+# Contrôle automatique de chaque PR : tests des règles de nettoyage + compilation dbt.
+# Le nom du job « tests » est celui exigé par la protection de la branche main.
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dépendances
+        run: pip install -r requirements.txt "dbt-core~=1.10.0" "dbt-postgres~=1.9.0"
+      - name: Tests pytest (règles de nettoyage)
+        run: |
+          if [ -d etl ]; then pytest -q tests; else echo "Pas encore de code ETL"; fi
+      - name: Compilation dbt (sans base de données)
+        env:
+          OLAP_HOST: localhost
+          OLAP_DB: olap
+          ETL_USER: ci
+          ETL_PASSWORD: ci
+        run: |
+          if [ -f dbt/dbt_project.yml ]; then dbt parse --project-dir dbt --profiles-dir dbt; else echo "Pas encore de projet dbt"; fi

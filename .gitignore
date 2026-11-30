@@ -1,0 +1,32 @@
+# Secrets : ne jamais commiter
+.env
+.pgpass
+
+# Sorties produites par la chaîne (les dossiers existent grâce au .gitkeep,
+# sinon Docker les crée en root et Airflow ne peut plus y écrire)
+# sources/ = zone d'arrivée des lots (on y copie arrivees/lotN pour simuler une livraison)
+sources/*
+!sources/.gitkeep
+logs/*
+rejets/*
+backups/*
+!logs/.gitkeep
+!rejets/.gitkeep
+!backups/.gitkeep
+
+# dbt
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+dbt/.user.yml
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# Éditeurs / OS
+.vscode/
+.idea/
+.DS_Store
