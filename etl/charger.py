@@ -18,6 +18,7 @@ from etl.nettoyage import (
     valider_ventes,
 )
 
+
 # --------------------------------------------------------------------- outils
 def _absent(chemin: Path, table: str) -> ResultatEtape | None:
     if chemin.exists():
