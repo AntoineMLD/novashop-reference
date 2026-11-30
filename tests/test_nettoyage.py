@@ -9,8 +9,13 @@ from pathlib import Path
 
 import pytest
 
-from etl.nettoyage import (lire_csv, valider_categories, valider_clients, valider_produits,
-                           valider_ventes)
+from etl.nettoyage import (
+    lire_csv,
+    valider_categories,
+    valider_clients,
+    valider_produits,
+    valider_ventes,
+)
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
