@@ -10,13 +10,13 @@ from pathlib import Path
 from common.config import REJETS_DIR, chemin_relatif, connexion
 from common.resultat import ResultatEtape
 from etl.nettoyage import (
+    COLONNES,
     lire_csv,
     valider_categories,
     valider_clients,
     valider_produits,
     valider_ventes,
 )
-
 
 # --------------------------------------------------------------------- outils
 def _absent(chemin: Path, table: str) -> ResultatEtape | None:
