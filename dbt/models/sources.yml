@@ -1,0 +1,11 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Copie brute de l'OLTP (etl2/copier.py), mêmes colonnes que sql/oltp/schema.sql
+    schema: raw
+    tables:
+      - name: categories
+      - name: produits
+      - name: clients
+      - name: ventes

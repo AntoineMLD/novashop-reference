@@ -1,0 +1,14 @@
+# Aucun mot de passe ici : tout vient des variables d'environnement (.env)
+novashop:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('OLAP_HOST') }}"
+      port: "{{ env_var('OLAP_PORT', '5432') | as_number }}"
+      dbname: "{{ env_var('OLAP_DB') }}"
+      user: "{{ env_var('ETL_USER') }}"
+      password: "{{ env_var('ETL_PASSWORD') }}"
+      role: engineer          # les objets créés appartiennent au rôle engineer
+      schema: marts
+      threads: 4
