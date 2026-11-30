@@ -1,0 +1,7 @@
+# min heure jour mois jour_semaine   commande
+# Complète : toute la base OLAP, tous les jours à 2 h
+0 2 * * *    /usr/local/bin/sauvegarde.sh complete  > /proc/1/fd/1 2>&1
+# Partielle : schéma snapshots (l'historique, qui n'existe nulle part ailleurs), toutes les heures
+15 * * * *   /usr/local/bin/sauvegarde.sh partielle > /proc/1/fd/1 2>&1
+# Test de restauration automatique : le dimanche à 3 h
+0 3 * * 0    /usr/local/bin/test_restauration.sh   > /proc/1/fd/1 2>&1

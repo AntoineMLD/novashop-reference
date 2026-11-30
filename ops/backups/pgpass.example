@@ -1,0 +1,4 @@
+# Copier ce fichier à la RACINE du dépôt sous le nom .pgpass (jamais commité),
+# puis remplacer change_me_etl par la valeur de ETL_PASSWORD du .env.
+# Format : hôte:port:base:utilisateur:mot_de_passe   (* = toutes les bases, utile pour le test de restauration)
+novashop-olap:5432:*:etl_runner:change_me_etl

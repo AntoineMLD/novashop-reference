@@ -1,0 +1,123 @@
+# NovaShop - toute la plateforme en une commande : docker compose up -d --build
+#   novashop-oltp     PostgreSQL de production     (localhost:5433)
+#   novashop-olap     PostgreSQL d'analyse         (localhost:5434)
+#   novashop-airflow  Airflow + ETL + dbt          (http://localhost:8080)
+#   novashop-backup   pg_dump planifié par cron
+#   novashop-grafana  tableau de bord SLA          (http://localhost:3000)
+name: novashop
+
+x-postgres-commun: &postgres-commun
+  image: postgres:17
+  env_file: .env
+  restart: unless-stopped
+
+services:
+  oltp:
+    <<: *postgres-commun
+    container_name: novashop-oltp
+    environment:
+      POSTGRES_DB: oltp
+    ports: ["5433:5432"]
+    volumes:
+      - ./infra/initdb:/docker-entrypoint-initdb.d:ro   # création des rôles (et du schéma OLTP)
+      - .:/novashop:ro
+      - oltp-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d oltp"]
+      interval: 5s
+      retries: 20
+
+  olap:
+    <<: *postgres-commun
+    container_name: novashop-olap
+    environment:
+      POSTGRES_DB: olap
+    ports: ["5434:5432"]
+    volumes:
+      - ./infra/initdb:/docker-entrypoint-initdb.d:ro   # création des rôles (et du schéma OLTP)
+      - .:/novashop:ro
+      - olap-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d olap"]
+      interval: 5s
+      retries: 20
+
+  airflow-db:
+    image: postgres:17
+    container_name: novashop-airflow-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: ${AIRFLOW_DB_PASSWORD}
+      POSTGRES_DB: airflow
+    volumes:
+      - airflow-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U airflow -d airflow"]
+      interval: 5s
+      retries: 20
+
+  airflow:
+    build:
+      context: .
+      dockerfile: airflow/Dockerfile
+    container_name: novashop-airflow
+    command: standalone
+    restart: unless-stopped
+    user: "${AIRFLOW_UID:-50000}:0"
+    working_dir: /opt/novashop       # les commandes docker compose exec airflow ... partent de la racine du dépôt
+    env_file: .env
+    environment:
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${AIRFLOW_DB_PASSWORD}@airflow-db:5432/airflow
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/novashop/airflow/dags
+      AIRFLOW__CORE__DEFAULT_TIMEZONE: Europe/Paris
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "True"   # usage local : pas d'écran de connexion
+      AIRFLOW__DAG_PROCESSOR__REFRESH_INTERVAL: "30"
+      PYTHONPATH: /opt/novashop
+    volumes:
+      - .:/opt/novashop
+    ports: ["8080:8080"]
+    depends_on:
+      airflow-db: { condition: service_healthy }
+      oltp: { condition: service_healthy }
+      olap: { condition: service_healthy }
+
+  backup:
+    build: ./ops/backups
+    container_name: novashop-backup
+    restart: unless-stopped
+    env_file: .env
+    secrets:
+      - pgpass
+    volumes:
+      - ./backups:/backups
+      - ./logs:/logs
+    depends_on:
+      olap: { condition: service_healthy }
+
+  grafana:
+    image: grafana/grafana:12.2.0
+    container_name: novashop-grafana
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"           # consultation sans compte (lecture seule)
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/provisioning/dashboards/novashop_sla.json
+      ANALYST_PASSWORD: ${ANALYST_PASSWORD}
+    volumes:
+      - ./ops/sla/grafana:/etc/grafana/provisioning:ro
+    ports: ["3000:3000"]
+    depends_on:
+      olap: { condition: service_healthy }
+
+secrets:
+  pgpass:
+    file: ./.pgpass        # créé à partir de ops/backups/pgpass.example (jamais commité)
+
+volumes:
+  oltp-data:
+  olap-data:
+  airflow-db-data:
