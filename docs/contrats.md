@@ -38,7 +38,7 @@ charger_ventes(chemin, date_traitement)     -> ResultatEtape
 copier_vers_olap(table, date_traitement)    -> ResultatEtape   # etl2/copier.py
 dbt snapshot | dbt run | dbt test  --vars '{"lot": "lotN"}'     # via common.etape.executer_dbt
 ```
-Fichier absent -> `skip`. En-tête inattendu, base injoignable -> exception (`error` + Slack).
+Fichier absent -> `skip`. En-tête inattendu, base injoignable -> exception (`error` + Discord).
 Ligne invalide -> rejet, jamais une exception.
 
 ## C4 - Environnement

@@ -2,7 +2,7 @@
 
 Le code métier (etl/, etl2/) ne journalise pas : il renvoie un ResultatEtape.
 Ici on chronomètre, on journalise TOUJOURS (même en cas d'exception) et on
-laisse remonter l'erreur pour qu'Airflow marque la tâche en échec -> alerte Slack.
+laisse remonter l'erreur pour qu'Airflow marque la tâche en échec -> alerte Discord.
 """
 import json
 import os
@@ -53,18 +53,23 @@ def executer_dbt(pipeline: str, etape: str, commande: str, lot: str) -> None:
         raise EtapeEnErreur(f"dbt {commande} a échoué (code {proc.returncode}, {echecs} nœud(s) en erreur)")
 
 
-def alerte_slack(context) -> None:
+def alerte_discord(context) -> None:
     """on_failure_callback Airflow : nomme le pipeline (dag_id) et l'étape (task_id)."""
     ti = context["ti"]
-    texte = (f":rotating_light: *NovaShop* - échec du pipeline `{ti.dag_id}` "
+    texte = (f":rotating_light: **NovaShop** - échec du pipeline `{ti.dag_id}` "
              f"à l'étape `{ti.task_id}`\n"
              f"Run : `{context.get('run_id', '')}`  |  Tentative : {ti.try_number}\n"
              f"Erreur : {context.get('exception')}")
-    url = os.environ.get("SLACK_WEBHOOK_URL", "").strip()
+    url = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
     if not url:
-        print("[ALERTE SLACK non envoyée : SLACK_WEBHOOK_URL vide]\n" + texte)
+        print("[ALERTE DISCORD non envoyée : DISCORD_WEBHOOK_URL vide]\n" + texte)
         return
-    requete = urllib.request.Request(url, data=json.dumps({"text": texte}).encode(),
-                                     headers={"Content-Type": "application/json"})
+    # Discord limite un message à 2000 caractères et refuse le User-Agent par défaut de urllib (erreur 403 / 1010)
+    requete = urllib.request.Request(
+        url, data=json.dumps({"content": texte[:1900]}).encode(),
+        headers={"Content-Type": "application/json", "User-Agent": "NovaShop-alertes/1.0"})
     with urllib.request.urlopen(requete, timeout=10) as reponse:
-        print(f"Alerte Slack envoyée (HTTP {reponse.status})")
+        print(f"Alerte Discord envoyée (HTTP {reponse.status})")
+
+
+alerte_slack = alerte_discord   # ancien nom, conservé pour les DAG écrits avec alerte_slack

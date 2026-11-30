@@ -40,10 +40,10 @@ fi
 echo "$DEBUT,sauvegarde,$TYPE,,$CIBLE,$DEBUT,$FIN,$DUREE.000,0,0,$STATUT,\"$(basename "$FICHIER") $MESSAGE\"" >> "$JOURNAL"
 echo "[$FIN] sauvegarde $TYPE : $STATUT - $FICHIER - $MESSAGE"
 
-# Alerte Slack en cas d'échec
-if [ "$STATUT" = error ] && [ -n "${SLACK_WEBHOOK_URL:-}" ]; then
-  curl -s -X POST -H 'Content-Type: application/json' \
-       -d "{\"text\": \":rotating_light: *NovaShop* - échec du pipeline \`sauvegarde\` à l'étape \`$TYPE\` : $MESSAGE\"}" \
-       "$SLACK_WEBHOOK_URL" > /dev/null
+# Alerte Discord en cas d'échec
+if [ "$STATUT" = error ] && [ -n "${DISCORD_WEBHOOK_URL:-}" ]; then
+  curl -s -X POST -H 'Content-Type: application/json' -A 'NovaShop-alertes/1.0' \
+       -d "{\"content\": \":rotating_light: **NovaShop** - échec du pipeline \`sauvegarde\` à l'étape \`$TYPE\` : $MESSAGE\"}" \
+       "$DISCORD_WEBHOOK_URL" > /dev/null
 fi
 [ "$STATUT" = ok ]

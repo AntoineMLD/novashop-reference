@@ -12,7 +12,7 @@ from datetime import datetime, timedelta
 from airflow.sdk import Param, dag, task
 
 from common.config import SOURCES_DIR, dernier_lot
-from common.etape import alerte_slack, executer_dbt, executer_etape
+from common.etape import alerte_discord, executer_dbt, executer_etape
 from etl.charger import (
     charger_categories,
     charger_clients,
@@ -39,7 +39,7 @@ ETL1 = {"categories": charger_categories, "produits": charger_produits,
         "owner": "novashop",
         "retries": 1,
         "retry_delay": timedelta(minutes=1),
-        "on_failure_callback": alerte_slack,      # alerte Slack : nomme le DAG et la tâche
+        "on_failure_callback": alerte_discord,      # alerte Discord : nomme le DAG et la tâche
     },
     tags=["novashop"],
 )
