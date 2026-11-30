@@ -1,0 +1,11 @@
+client_id,nom,prenom,email,telephone,adresse,ville,code_postal,date_naissance,updated_at
+1,  dupont ,jean-pierre,JP.DUPONT@EXAMPLE.COM,,1 rue A,Nice,06000,1980-01-01,2024-01-01 10:00:00
+2,Martin,Léa,lea@example.com,06 00 00 00 00,2 rue B,Lyon,69003,1990-05-05,2024-01-01 10:00:00
+2,Martin,Léa,lea@example.com,06 00 00 00 00,2 rue B,Lyon,69003,1990-05-05,2024-01-01 10:00:00
+3,Petit,Anne,anne@example.com,,3 rue C,Paris,75001,1985-02-02,2024-01-01 10:00:00
+3,Petit,Anne,anne@example.com,,4 rue D,Paris,75002,1985-02-02,2024-03-01 10:00:00
+4,,Paul,paul@example.com,,5 rue E,Lille,59000,1970-03-03,2024-01-01 10:00:00
+5,Durand,Marc,marc-at-example.com,,6 rue F,Nantes,44000,1975-04-04,2024-01-01 10:00:00
+6,Roux,Eva,eva@example.com,,7 rue G,Nice,6000,1995-06-06,2024-01-01 10:00:00
+7,Blanc,Hugo,hugo@example.com,,8 rue H,Brest,29200,1999-13-45,2024-01-01 10:00:00
+x8,Noir,Zoé,zoe@example.com,,9 rue I,Pau,64000,2000-01-01,2024-01-01 10:00:00
