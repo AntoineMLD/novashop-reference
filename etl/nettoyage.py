@@ -31,7 +31,7 @@ def lire_csv(chemin: Path, table: str) -> pd.DataFrame:
     """Lit tout en texte (le 0 des codes postaux est conservé), vérifie l'en-tête."""
     brut = pd.read_csv(chemin, dtype=str, keep_default_na=False, encoding="utf-8-sig")
     if list(brut.columns) != COLONNES[table]:
-        # En-tête inattendu = fichier inexploitable : c'est une ERREUR (alerte Slack), pas un rejet
+        # En-tête inattendu = fichier inexploitable : c'est une ERREUR (alerte Discord), pas un rejet
         raise ValueError(f"En-tête inattendu dans {chemin.name} : {list(brut.columns)} "
                          f"(attendu : {COLONNES[table]})")
     brut.insert(0, "ligne", range(2, len(brut) + 2))   # numéro de ligne dans le fichier source
