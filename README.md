@@ -65,3 +65,5 @@ docker compose down -v && docker compose up -d
 - [docs/exploitation.md](docs/exploitation.md) - runbook : lancer, surveiller, sauvegarder, restaurer
 - [docs/sla.md](docs/sla.md) - SLA, SLO, SLI et indicateurs
 - [docs/rgpd.md](docs/rgpd.md) - données personnelles et droit à l'effacement
+
+- Elie : membre de l'equipe
