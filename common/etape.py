@@ -39,7 +39,7 @@ def executer_dbt(pipeline: str, etape: str, commande: str, lot: str) -> None:
     debut = maintenant()
     args = [DBT_BIN, commande, "--project-dir", str(DBT_DIR), "--profiles-dir", str(DBT_DIR),
             "--vars", json.dumps({"lot": lot})]
-    proc = subprocess.run(args, capture_output=True, text=True, cwd=DBT_DIR)
+    proc = subprocess.run(args, capture_output=True, text=True, cwd=DBT_DIR, check=False)
     print(proc.stdout[-20000:], proc.stderr[-5000:])
     run_results = DBT_DIR / "target" / "run_results.json"
     echecs = 0

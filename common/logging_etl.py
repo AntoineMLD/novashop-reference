@@ -60,10 +60,10 @@ def log_dbt(pipeline: str, etape: str, run_results: Path) -> int:
         type_noeud, _, nom = r["unique_id"].split(".")[:3]
         schema = {"snapshot": "snapshots", "model": "marts"}.get(type_noeud, "tests")
         timing = [t for t in r.get("timing", []) if t.get("name") == "execute"] or r.get("timing", [])
-        debut = datetime.fromisoformat(timing[0]["started_at"].replace("Z", "+00:00")) if timing else None
-        fin = datetime.fromisoformat(timing[-1]["completed_at"].replace("Z", "+00:00")) if timing else None
+        debut = datetime.fromisoformat(timing[0]["started_at"]) if timing else None
+        fin = datetime.fromisoformat(timing[-1]["completed_at"]) if timing else None
         if debut is None:
-            debut = fin = datetime.fromisoformat(donnees["metadata"]["generated_at"].replace("Z", "+00:00"))
+            debut = fin = datetime.fromisoformat(donnees["metadata"]["generated_at"])
         statut = {"success": "ok", "pass": "ok", "skipped": "skip"}.get(r["status"], "error")
         echecs += statut == "error"
         reponse = r.get("adapter_response") or {}
