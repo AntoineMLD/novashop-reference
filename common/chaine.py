@@ -9,7 +9,12 @@ import argparse
 
 from common.config import SOURCES_DIR, dernier_lot
 from common.etape import executer_dbt, executer_etape
-from etl.charger import charger_categories, charger_clients, charger_produits, charger_ventes
+from etl.charger import (
+    charger_categories,
+    charger_clients,
+    charger_produits,
+    charger_ventes,
+)
 from etl2.copier import TABLES, copier_vers_olap
 
 ETL1 = [("categories", charger_categories), ("produits", charger_produits),

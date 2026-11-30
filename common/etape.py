@@ -8,8 +8,8 @@ import json
 import os
 import subprocess
 import urllib.request
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 from common.config import DBT_BIN, DBT_DIR, chemin_relatif, maintenant
 from common.logging_etl import log_dbt, log_etape
