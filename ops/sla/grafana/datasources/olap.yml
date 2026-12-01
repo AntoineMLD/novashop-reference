@@ -1,0 +1,15 @@
+apiVersion: 1
+datasources:
+  - name: OLAP NovaShop
+    uid: olap
+    type: grafana-postgresql-datasource
+    url: novashop-olap:5432
+    user: analyst_demo                 # lecture seule : le tableau de bord ne peut rien modifier
+    isDefault: true
+    jsonData:
+      database: olap
+      sslmode: disable
+      postgresVersion: 1700
+      timezone: Europe/Paris
+    secureJsonData:
+      password: $ANALYST_PASSWORD      # lu dans l'environnement du conteneur, jamais écrit ici
